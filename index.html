@@ -2,11 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Advanced Quotation & Invoice Maker Pro</title>
+  
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+  
   <script>
     tailwind.config = {
       theme: {
@@ -15,11 +17,15 @@
             brand: 'var(--brand-color, #8C2F39)',
             'brand-dark': 'var(--brand-dark, #6E2530)',
             'brand-light': 'var(--brand-light, #fdf5f5)',
+          },
+          screens: {
+            'xs': '475px',
           }
         }
       }
     }
   </script>
+  
   <style>
     :root {
       --brand-color: #8C2F39;
@@ -30,31 +36,45 @@
 
     body {
       font-family: 'Inter', sans-serif;
-      background-color: #F3F4F6;
-      color: #1F2937;
+      background-color: #F1F5F9;
+      color: #1E293B;
+      -webkit-font-smoothing: antialiased;
     }
 
     .doc-font-apply {
       font-family: var(--doc-font);
     }
 
-    /* Print Paper Styling */
+    /* Mobile First A4 Paper Styling */
     .a4-paper {
-      width: 210mm;
-      min-height: 297mm;
+      width: 100%;
       background: #ffffff;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
       margin: 0 auto;
-      padding: 12mm 15mm;
+      padding: 5vw; /* Responsive padding for mobile */
       box-sizing: border-box;
       position: relative;
+      overflow: hidden;
+    }
+
+    /* Desktop Exact A4 Dimensions */
+    @media (min-width: 1024px) {
+      .a4-paper {
+        width: 210mm;
+        min-height: 297mm;
+        padding: 12mm 15mm;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      }
     }
 
     /* Scrollbar Styling */
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f1f1; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
     /* Print Specific Tweaks */
     @media print {
@@ -66,319 +86,310 @@
         width: 100% !important;
         padding: 0 !important;
       }
+      .print-break-inside-avoid { break-inside: avoid; }
       @page { margin: 10mm; size: A4; }
+    }
+
+    /* Smooth accordion transitions */
+    .accordion-content {
+      transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+      overflow: hidden;
     }
   </style>
 </head>
 <body class="min-h-screen flex flex-col text-sm">
 
-  <!-- Top Navigation Header -->
   <header class="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-red-800 flex items-center justify-center text-white text-xl font-bold shadow-md" id="appLogoBadge">
+    <div class="max-w-[1400px] mx-auto px-4 py-3 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 md:gap-4">
+      
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3 w-full md:w-auto">
+        <div class="w-10 h-10 rounded-lg bg-red-800 flex items-center justify-center text-white text-xl font-bold shadow-md shrink-0" id="appLogoBadge">
           <i class="fa-solid fa-file-invoice-dollar"></i>
         </div>
-        <div>
-          <h1 class="font-bold text-base tracking-wide flex items-center gap-2">
-            Quotation Creator Pro (India GST Edition)
-            <span class="text-xs bg-red-900/50 text-red-200 border border-red-700/50 px-2 py-0.5 rounded-full font-normal">v3.5</span>
+        <div class="flex-1 min-w-0">
+          <h1 class="font-bold text-sm md:text-base tracking-wide flex items-center gap-2 truncate">
+            Invoice Maker Pro 
+            <span class="text-[10px] md:text-xs bg-red-900/50 text-red-200 border border-red-700/50 px-2 py-0.5 rounded-full font-normal shrink-0">v4.0</span>
           </h1>
-          <p class="text-xs text-slate-400">Custom Columns • Complete Hide/Show • Indian GST & Lakhs System</p>
+          <p class="text-[10px] md:text-xs text-slate-400 truncate">Mobile Optimized • Centered Headers • Section Managed</p>
         </div>
       </div>
 
-      <!-- Quick Action Buttons -->
-      <div class="flex items-center flex-wrap gap-2">
-        <button onclick="openGuideModal()" class="px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow transition flex items-center gap-1.5" title="View Application User Guide">
-          <i class="fa-solid fa-circle-question"></i> User Guide / How to Use
+      <div class="flex items-center gap-2 overflow-x-auto hide-scrollbar w-full md:w-auto pb-1 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0">
+        <button onclick="openGuideModal()" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white shadow transition flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-question"></i> Guide
         </button>
-        <button onclick="applyPresetMode('full')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5" title="Show all fields">
-          <i class="fa-solid fa-list-check text-emerald-400"></i> Full Quote
+        <button onclick="applyPresetMode('full')" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-list-check text-emerald-400"></i> Full
         </button>
-        <button onclick="applyPresetMode('table_only')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 transition flex items-center gap-1.5" title="Hide extra boxes and show table only">
-          <i class="fa-solid fa-table text-amber-400"></i> Table Only Mode
-        </button>
-        <button onclick="applyPresetMode('minimal')" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-compress text-blue-400"></i> Minimal
+        <button onclick="applyPresetMode('table_only')" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-table text-amber-400"></i> Table Only
         </button>
         
-        <div class="h-5 w-px bg-slate-700 mx-1"></div>
+        <div class="hidden md:block h-5 w-px bg-slate-700 mx-1 shrink-0"></div>
 
-        <button onclick="saveQuotationToStorage()" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-floppy-disk text-indigo-400"></i> Save Draft
+        <button onclick="saveQuotationToStorage()" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-floppy-disk text-indigo-400"></i> Save
         </button>
-        <button onclick="openLoadModal()" class="px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
-          <i class="fa-solid fa-folder-open text-purple-400"></i> Saved Quotes
+        <button onclick="openLoadModal()" class="shrink-0 px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-folder-open text-purple-400"></i> Load
         </button>
-        <button onclick="window.print()" class="px-4 py-1.5 rounded-md text-xs font-semibold bg-red-700 hover:bg-red-800 text-white shadow transition flex items-center gap-2">
-          <i class="fa-solid fa-print"></i> Print / Save PDF
+        <button onclick="window.print()" class="shrink-0 px-4 py-1.5 rounded-md text-xs font-semibold bg-red-700 hover:bg-red-800 text-white shadow transition flex items-center gap-2">
+          <i class="fa-solid fa-print"></i> Print PDF
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Main App Split View -->
-  <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <main class="flex-1 max-w-[1400px] w-full mx-auto p-3 md:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
     
-    <!-- LEFT PANEL: Controls, Form & Toggles (5 Columns) -->
-    <section class="no-print lg:col-span-5 space-y-5">
+    <!-- LEFT PANEL: Organized Management Sections (5 Columns) -->
+    <section class="no-print lg:col-span-5 space-y-4">
 
-      <!-- View & Display Controls Accordion Card -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleSection('secVisibility')">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-sliders text-red-700"></i> Section Visibility Toggles
-          </div>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="iconSecVisibility"></i>
-        </div>
-        <div class="p-4 space-y-3" id="secVisibility">
-          <p class="text-xs text-slate-500 mb-2">Check/uncheck fields to show or hide them from the final generated quotation:</p>
-          
-          <div class="grid grid-cols-2 gap-2 text-xs">
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleLogo" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Company Logo</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleHeader" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Header Info</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 bg-amber-50/60 rounded border border-amber-200/60 cursor-pointer">
-              <input type="checkbox" id="toggleQuoteDetails" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-semibold text-amber-900">Quotation Details</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 bg-amber-50/60 rounded border border-amber-200/60 cursor-pointer">
-              <input type="checkbox" id="toggleQuoteTo" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-semibold text-amber-900">Quotation To</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleTable" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Line Items Table</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 bg-amber-50/60 rounded border border-amber-200/60 cursor-pointer">
-              <input type="checkbox" id="toggleWords" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-semibold text-amber-900">Amount in Words</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 bg-amber-50/60 rounded border border-amber-200/60 cursor-pointer">
-              <input type="checkbox" id="toggleSubtotal" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-semibold text-amber-900">Subtotal Row</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleDiscount" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Discount Row</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleTax" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Tax Section</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleGrandTotal" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Grand Total Row</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleBank" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Bank Details</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200">
-              <input type="checkbox" id="toggleTerms" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Terms & Conditions</span>
-            </label>
-
-            <label class="flex items-center gap-2 p-1.5 rounded hover:bg-slate-50 cursor-pointer border border-transparent hover:border-slate-200 col-span-2">
-              <input type="checkbox" id="toggleSignatures" checked onchange="updateVisibility()" class="rounded text-red-700 focus:ring-red-600">
-              <span class="font-medium text-slate-700">Signature Block</span>
-            </label>
-          </div>
-        </div>
-      </div>
-
-      <!-- Theme & Styling Options -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleSection('secStyling')">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-palette text-indigo-600"></i> Theme & Design Settings
-          </div>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="iconSecStyling"></i>
-        </div>
-        <div class="p-4 space-y-3" id="secStyling">
-          <div class="grid grid-cols-2 gap-3">
+      <!-- SECTION 1: General Settings (Visibility, Theme, Columns) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group">
+        <div class="bg-slate-100 px-4 py-3.5 border-b border-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-200/50 transition" onclick="toggleSection('secGeneral')">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs shadow">1</div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Theme Color</label>
-              <div class="flex items-center gap-2">
-                <input type="color" id="themeColor" value="#8C2F39" onchange="changeThemeColor(this.value)" class="w-8 h-8 rounded border cursor-pointer p-0">
-                <div class="flex gap-1">
-                  <button onclick="changeThemeColor('#8C2F39')" class="w-5 h-5 rounded-full bg-[#8C2F39]" title="Burgundy"></button>
-                  <button onclick="changeThemeColor('#1E3A8A')" class="w-5 h-5 rounded-full bg-[#1E3A8A]" title="Navy"></button>
-                  <button onclick="changeThemeColor('#065F46')" class="w-5 h-5 rounded-full bg-[#065F46]" title="Emerald"></button>
-                  <button onclick="changeThemeColor('#312E81')" class="w-5 h-5 rounded-full bg-[#312E81]" title="Indigo"></button>
-                  <button onclick="changeThemeColor('#111827')" class="w-5 h-5 rounded-full bg-[#111827]" title="Charcoal"></button>
-                </div>
+              <h2 class="font-bold text-slate-800 text-sm">General Settings</h2>
+              <p class="text-[10px] text-slate-500 font-medium">Theme, Columns & Visibility</p>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300" id="iconSecGeneral"></i>
+        </div>
+        
+        <div class="accordion-content max-h-[2000px] p-4 space-y-5 bg-white" id="secGeneral">
+          
+          <!-- Theme & Font -->
+          <div class="grid grid-cols-1 xs:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Theme Color</label>
+              <div class="flex items-center gap-2 p-1 border border-slate-200 rounded-md bg-slate-50 w-fit">
+                <input type="color" id="themeColor" value="#8C2F39" onchange="changeThemeColor(this.value)" class="w-7 h-7 rounded cursor-pointer border-0 p-0 bg-transparent">
+                <div class="h-4 w-px bg-slate-300 mx-1"></div>
+                <button onclick="changeThemeColor('#8C2F39')" class="w-5 h-5 rounded-full bg-[#8C2F39] shadow-sm ring-1 ring-black/10" title="Burgundy"></button>
+                <button onclick="changeThemeColor('#1E3A8A')" class="w-5 h-5 rounded-full bg-[#1E3A8A] shadow-sm ring-1 ring-black/10" title="Navy"></button>
+                <button onclick="changeThemeColor('#065F46')" class="w-5 h-5 rounded-full bg-[#065F46] shadow-sm ring-1 ring-black/10" title="Emerald"></button>
+                <button onclick="changeThemeColor('#0F172A')" class="w-5 h-5 rounded-full bg-[#0F172A] shadow-sm ring-1 ring-black/10" title="Dark Slate"></button>
               </div>
             </div>
-
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Font Style</label>
-              <select id="fontFamily" onchange="changeFont(this.value)" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Document Font</label>
+              <select id="fontFamily" onchange="changeFont(this.value)" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand bg-slate-50">
                 <option value="'Inter', sans-serif">Modern (Inter)</option>
                 <option value="'Playfair Display', serif">Classic (Playfair)</option>
                 <option value="'Roboto Mono', monospace">Technical (Mono)</option>
               </select>
             </div>
           </div>
-          
-          <div class="text-[11px] text-emerald-800 bg-emerald-50 p-2 rounded border border-emerald-200 flex items-center gap-2">
-            <i class="fa-solid fa-indian-rupee-sign text-emerald-600"></i>
-            <span>Configured specifically for <strong>India (INR ₹)</strong> with <strong>Lakhs & Crores</strong> format.</span>
+
+          <hr class="border-slate-100">
+
+          <!-- Visibility Toggles Grid -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Show/Hide Document Sections</label>
+            <div class="grid grid-cols-2 xs:grid-cols-3 gap-2 text-[11px]">
+              <!-- Toggles dynamically applied via standard IDs -->
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleLogo" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">Logo</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleHeader" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">Header</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-amber-50/50 border border-amber-200 cursor-pointer hover:bg-amber-100/50">
+                <input type="checkbox" id="toggleQuoteDetails" checked onchange="updateVisibility()" class="rounded text-amber-700 focus:ring-amber-500"> <span class="font-medium text-amber-900">Doc Meta</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-amber-50/50 border border-amber-200 cursor-pointer hover:bg-amber-100/50">
+                <input type="checkbox" id="toggleQuoteTo" checked onchange="updateVisibility()" class="rounded text-amber-700 focus:ring-amber-500"> <span class="font-medium text-amber-900">Client To</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleTable" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">Item Table</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleWords" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">In Words</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-emerald-50/50 border border-emerald-200 cursor-pointer hover:bg-emerald-100/50">
+                <input type="checkbox" id="toggleSubtotal" checked onchange="updateVisibility()" class="rounded text-emerald-700 focus:ring-emerald-500"> <span class="font-medium text-emerald-900">Subtotal</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-emerald-50/50 border border-emerald-200 cursor-pointer hover:bg-emerald-100/50">
+                <input type="checkbox" id="toggleDiscount" checked onchange="updateVisibility()" class="rounded text-emerald-700 focus:ring-emerald-500"> <span class="font-medium text-emerald-900">Discount</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-emerald-50/50 border border-emerald-200 cursor-pointer hover:bg-emerald-100/50">
+                <input type="checkbox" id="toggleTax" checked onchange="updateVisibility()" class="rounded text-emerald-700 focus:ring-emerald-500"> <span class="font-medium text-emerald-900">Tax Row</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-emerald-50/50 border border-emerald-200 cursor-pointer hover:bg-emerald-100/50">
+                <input type="checkbox" id="toggleGrandTotal" checked onchange="updateVisibility()" class="rounded text-emerald-700 focus:ring-emerald-500"> <span class="font-medium text-emerald-900">Grand Total</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleBank" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">Bank Details</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100">
+                <input type="checkbox" id="toggleTerms" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">T&C</span>
+              </label>
+              <label class="flex items-center gap-2 p-1.5 rounded bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 col-span-2 xs:col-span-3">
+                <input type="checkbox" id="toggleSignatures" checked onchange="updateVisibility()" class="rounded text-brand focus:ring-brand"> <span class="font-medium text-slate-700">Signature Block</span>
+              </label>
+            </div>
           </div>
+
+          <hr class="border-slate-100">
+
+          <!-- Column Manager -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Table Columns Manager</label>
+            <div id="columnList" class="flex flex-wrap gap-2 mb-3">
+              <!-- Dynamic column badges rendered via JS -->
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="newColName" placeholder="New Column (e.g. Size)" class="flex-1 text-xs p-2 border border-slate-300 rounded-md bg-slate-50 focus:ring-1 focus:ring-brand">
+              <button onclick="addCustomColumn()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white rounded-md text-xs font-semibold shadow transition whitespace-nowrap">
+                + Add
+              </button>
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <!-- Details Input Form -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleSection('secFormDetails')">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-pen-to-square text-blue-600"></i> Business & Customer Information
+      <!-- SECTION 2: Business Profile (Centered content logic setup here) -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group">
+        <div class="bg-slate-100 px-4 py-3.5 border-b border-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-200/50 transition" onclick="toggleSection('secBusiness')">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs shadow">2</div>
+            <div>
+              <h2 class="font-bold text-slate-800 text-sm">Business Profile</h2>
+              <p class="text-[10px] text-slate-500 font-medium">Your Details, Logo, Bank & Terms</p>
+            </div>
           </div>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="iconSecFormDetails"></i>
+          <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300 rotate-180" id="iconSecBusiness"></i>
         </div>
         
-        <div class="p-4 space-y-3" id="secFormDetails">
-          
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Upload Company Logo</label>
-            <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)" class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-slate-100 file:text-slate-700 hover:file:bg-slate-200">
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Company Name</label>
-              <input type="text" id="compName" value="Mumbai Fancy Furniture" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Quote Title / Label</label>
-              <input type="text" id="docTitleLabel" value="TAX QUOTATION / ESTIMATE" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600 font-semibold uppercase">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Company Address & GSTIN</label>
-            <textarea id="compAddress" rows="2.5" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">Shop No. 14, Linking Road, Bandra West, Mumbai - 400050
+        <div class="accordion-content max-h-0 p-0 overflow-hidden bg-white" id="secBusiness">
+          <div class="p-4 space-y-4">
+            
+            <div class="flex flex-col sm:flex-row gap-4 items-start">
+              <div class="w-full sm:w-1/3">
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Logo</label>
+                <label class="flex flex-col items-center justify-center w-full h-24 border-2 border-slate-300 border-dashed rounded-lg cursor-pointer bg-slate-50 hover:bg-slate-100">
+                  <div class="flex flex-col items-center justify-center pt-5 pb-6">
+                    <i class="fa-solid fa-cloud-arrow-up text-slate-400 mb-2"></i>
+                    <p class="text-[10px] text-slate-500 font-medium">Click to upload</p>
+                  </div>
+                  <input type="file" id="logoInput" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                </label>
+              </div>
+              
+              <div class="w-full sm:w-2/3 space-y-3">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Name (Centered in Preview)</label>
+                  <input type="text" id="compName" value="Mumbai Fancy Furniture" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand font-medium">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Company Address & Contact</label>
+                  <textarea id="compAddress" rows="3" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand text-slate-600">Shop No. 14, Linking Road, Bandra West, Mumbai
 GSTIN: 27ABCDE1234F1Z5 | PAN: ABCDE1234F
-Phone: +91 98765 43210 | Email: sales@mumbaifancyfurniture.com</textarea>
-          </div>
-
-          <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Quotation Number</label>
-              <input type="text" id="quoteNo" value="MFF-2026-089" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">
+Phone: +91 98765 43210</textarea>
+                </div>
+              </div>
             </div>
+
+            <hr class="border-slate-100">
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Bank Account Details</label>
+                <textarea id="valBank" rows="3" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md text-slate-600">Bank Name: HDFC Bank
+A/c Name: Mumbai Fancy Furniture
+A/c No: 50200012345678
+IFSC: HDFC0001234</textarea>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Terms & Conditions</label>
+                <textarea id="valTerms" rows="3" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md text-slate-600">1. 50% Advance with PO.
+2. Delivery within 10-15 days.
+3. Subject to Mumbai Jurisdiction.</textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 3: Client & Invoice Details -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group">
+        <div class="bg-slate-100 px-4 py-3.5 border-b border-slate-200 flex items-center justify-between cursor-pointer hover:bg-slate-200/50 transition" onclick="toggleSection('secClient')">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-slate-800 text-white flex items-center justify-center text-xs shadow">3</div>
             <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Date</label>
-              <input type="date" id="quoteDate" onchange="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">
+              <h2 class="font-bold text-slate-800 text-sm">Invoice Details</h2>
+              <p class="text-[10px] text-slate-500 font-medium">Client Info, Dates, Tax & Discounts</p>
             </div>
           </div>
+          <i class="fa-solid fa-chevron-down text-slate-400 transition-transform duration-300 rotate-180" id="iconSecClient"></i>
+        </div>
+        
+        <div class="accordion-content max-h-0 p-0 overflow-hidden bg-white" id="secClient">
+          <div class="p-4 space-y-4">
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1.5">Document Label (e.g., QUOTATION)</label>
+                <input type="text" id="docTitleLabel" value="TAX INVOICE" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand font-bold text-brand uppercase bg-slate-50">
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Number</label>
+                  <input type="text" id="quoteNo" value="INV-2026-089" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1.5">Date</label>
+                  <input type="date" id="quoteDate" onchange="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand">
+                </div>
+              </div>
+            </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Quotation To (Customer Details & GSTIN)</label>
-            <textarea id="customerDetails" rows="2.5" oninput="renderPreview()" placeholder="Customer Name, Company, Address, GSTIN..." class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-red-600">M/s Acme Tech Solutions
-Attn: Mr. Rajesh Sharma
-201, Corporate Heights, BKC, Mumbai, Maharashtra
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">Billed To (Client Details)</label>
+              <textarea id="customerDetails" rows="3" oninput="renderPreview()" placeholder="Customer Name, Address, GSTIN..." class="w-full text-xs p-2 border border-slate-300 rounded-md focus:ring-1 focus:ring-brand bg-amber-50/30">M/s Acme Tech Solutions
+201, Corporate Heights, BKC, Mumbai
 GSTIN: 27AAAAA0000A1Z5 | State Code: 27</textarea>
-          </div>
+            </div>
 
-        </div>
-      </div>
+            <div class="grid grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-emerald-700 mb-1.5">Discount Amount (Flat ₹)</label>
+                <input type="number" id="valDiscount" value="0" min="0" oninput="renderPreview()" class="w-full text-xs p-2 border border-emerald-300 rounded-md bg-emerald-50 focus:ring-1 focus:ring-emerald-500 font-medium text-emerald-800">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-emerald-700 mb-1.5">Tax Rate (%)</label>
+                <input type="number" id="valTax" value="18" min="0" oninput="renderPreview()" class="w-full text-xs p-2 border border-emerald-300 rounded-md bg-emerald-50 focus:ring-1 focus:ring-emerald-500 font-medium text-emerald-800">
+              </div>
+            </div>
 
-      <!-- Custom Columns Manager -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleSection('secColumns')">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-table-columns text-purple-600"></i> Columns & Table Structure Manager
-          </div>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="iconSecColumns"></i>
-        </div>
-
-        <div class="p-4 space-y-3" id="secColumns">
-          <p class="text-xs text-slate-500">Manage, add, or delete ANY column (e.g., remove Rate/Qty for lump-sum quotes, or add HSN, Size, Unit):</p>
-          
-          <div id="columnList" class="space-y-2">
-            <!-- Dynamic column badges rendered via JS -->
-          </div>
-
-          <div class="flex gap-2 pt-2">
-            <input type="text" id="newColName" placeholder="New Column Name (e.g. Unit, Warranty, Size)" class="flex-1 text-xs p-2 border border-slate-300 rounded-md">
-            <button onclick="addCustomColumn()" class="px-3 py-1.5 bg-purple-700 hover:bg-purple-800 text-white rounded-md text-xs font-semibold shadow transition">
-              + Add Column
-            </button>
           </div>
         </div>
       </div>
 
-      <!-- Items Input Table Editor -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-boxes-stacked text-emerald-600"></i> Line Items Editor
+      <!-- SECTION 4: Line Items Editor -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden group border-l-4" style="border-left-color: var(--brand-color);">
+        <div class="bg-slate-100 px-4 py-3.5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-brand text-white flex items-center justify-center text-xs shadow font-bold">4</div>
+            <div>
+              <h2 class="font-bold text-slate-800 text-sm">Products & Services</h2>
+              <p class="text-[10px] text-slate-500 font-medium">Add or edit line items</p>
+            </div>
           </div>
-          <button onclick="addItemRow()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold rounded shadow transition">
-            + Add Row
+          <button onclick="addItemRow()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-md shadow transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-plus"></i> Add Item Row
           </button>
         </div>
 
-        <div class="p-4 overflow-x-auto">
-          <div id="itemsFormContainer" class="space-y-3 min-w-[320px]">
+        <div class="p-3 bg-slate-50">
+          <div id="itemsFormContainer" class="space-y-3">
             <!-- Dynamic Row Input Cards Rendered JS -->
-          </div>
-        </div>
-      </div>
-
-      <!-- Extra Notes & Footer Details -->
-      <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-        <div class="bg-slate-50 px-4 py-3 border-b border-slate-200 flex items-center justify-between cursor-pointer" onclick="toggleSection('secFooterForm')">
-          <div class="flex items-center gap-2 font-semibold text-slate-800 text-sm">
-            <i class="fa-solid fa-receipt text-amber-600"></i> Totals, Bank & Terms
-          </div>
-          <i class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform" id="iconSecFooterForm"></i>
-        </div>
-
-        <div class="p-4 space-y-3" id="secFooterForm">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Discount Amount</label>
-              <input type="number" id="valDiscount" value="0" min="0" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md">
-            </div>
-            <div>
-              <label class="block text-xs font-medium text-slate-600 mb-1">Tax Rate (%)</label>
-              <input type="number" id="valTax" value="18" min="0" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md">
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Bank Account Details</label>
-            <textarea id="valBank" rows="3" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md">Bank Name: HDFC Bank
-A/c Name: Mumbai Fancy Furniture
-A/c No: 50200012345678
-IFSC: HDFC0001234 | Branch: Bandra</textarea>
-          </div>
-
-          <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">Terms & Conditions</label>
-            <textarea id="valTerms" rows="3" oninput="renderPreview()" class="w-full text-xs p-2 border border-slate-300 rounded-md">1. 50% Advance along with Purchase Order.
-2. Delivery within 10-15 working days.
-3. Quotation valid for 30 days.
-4. Taxes extra as applicable.</textarea>
           </div>
         </div>
       </div>
@@ -387,265 +398,262 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
 
 
     <!-- RIGHT PANEL: Live Printable A4 Canvas (7 Columns) -->
-    <section class="lg:col-span-7 flex flex-col">
-      <div class="no-print bg-slate-200/80 p-2.5 rounded-t-xl border border-slate-300 flex items-center justify-between text-xs font-semibold text-slate-700">
-        <span class="flex items-center gap-1.5"><i class="fa-solid fa-eye text-red-700"></i> Live Printable A4 Preview</span>
-        <span class="text-slate-500 font-normal">Auto-updates as you type</span>
+    <section class="lg:col-span-7 flex flex-col sticky top-20">
+      
+      <div class="no-print glass-header text-white p-3 rounded-t-2xl shadow-inner flex items-center justify-between text-xs font-bold tracking-wide">
+        <span class="flex items-center gap-2"><i class="fa-solid fa-eye text-emerald-400 text-base"></i> Live Premium Preview</span>
+        <span class="text-slate-300 font-medium hidden sm:flex items-center gap-1.5 bg-white/10 px-2.5 py-1 rounded-full"><i class="fa-solid fa-bolt text-amber-400"></i> Auto-updates</span>
       </div>
 
-      <!-- Printable A4 Document Frame -->
-      <div class="a4-paper doc-font-apply flex-1 rounded-b-xl border border-slate-300" id="previewCanvas">
+      <!-- Scrollable wrapper for mobile to prevent overflow issues -->
+      <div class="w-full overflow-x-auto bg-slate-200/60 p-3 sm:p-5 rounded-b-2xl border border-t-0 border-slate-300 custom-scrollbar flex justify-center print:p-0 print:bg-white print:border-none shadow-inner">
         
-        <!-- Header Row -->
-        <div class="flex justify-between items-start border-b-2 pb-4 mb-4" id="previewHeaderRow" style="border-color: var(--brand-color);">
-          <div id="previewCompInfo">
-            <h1 class="text-2xl font-bold uppercase tracking-wide" style="color: var(--brand-color);" id="docCompName">Mumbai Fancy Furniture</h1>
-            <p class="text-xs text-slate-600 whitespace-pre-line mt-1" id="docCompAddress"></p>
-          </div>
-          <div id="previewLogoBox" class="max-w-[140px] max-h-[70px] flex justify-end">
-            <img id="docLogoImg" src="" alt="Logo" class="max-h-[70px] object-contain hidden">
-          </div>
-        </div>
-
-        <!-- Quotation Main Title Bar -->
-        <div class="text-center py-1.5 px-4 rounded text-white font-bold text-base tracking-wider uppercase mb-5" style="background-color: var(--brand-color);" id="docTitleBar">
-          QUOTATION
-        </div>
-
-        <!-- Meta Grid (Quotation Details & Quotation To) -->
-        <div class="grid grid-cols-2 gap-4 mb-5 text-xs" id="previewMetaGrid">
+        <!-- The Printable A4 Document Frame -->
+        <div class="a4-paper doc-font-apply" id="previewCanvas">
           
-          <!-- Quotation To Box -->
-          <div class="border border-slate-200 rounded p-3 bg-slate-50/50" id="boxQuoteTo">
-            <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1.5">Quotation To:</div>
-            <p class="font-medium text-slate-800 whitespace-pre-line leading-relaxed" id="docCustomer"></p>
-          </div>
-
-          <!-- Quotation Details Box -->
-          <div class="border border-slate-200 rounded p-3 bg-slate-50/50" id="boxQuoteDetails">
-            <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1.5">Quotation Details:</div>
-            <div class="space-y-1 text-slate-700">
-              <div class="flex justify-between"><span>Quote No:</span><strong id="docQuoteNo" class="text-slate-900"></strong></div>
-              <div class="flex justify-between"><span>Date:</span><strong id="docQuoteDate" class="text-slate-900"></strong></div>
+          <!-- CHANGED: Now using flex-col items-center for perfectly centered Company Name & Logo -->
+          <div class="flex flex-col items-center justify-center text-center border-b-[3px] pb-5 mb-6" id="previewHeaderRow" style="border-color: var(--brand-color);">
+            <div id="previewLogoBox" class="mb-4 w-full flex justify-center">
+              <img id="docLogoImg" src="" alt="Logo" class="max-h-[85px] object-contain hidden drop-shadow-sm">
+            </div>
+            <div id="previewCompInfo" class="w-full px-4">
+              <h1 class="text-2xl sm:text-3xl font-extrabold uppercase tracking-widest leading-tight" style="color: var(--brand-color);" id="docCompName">Company Name</h1>
+              <p class="text-[11px] sm:text-xs text-slate-600 whitespace-pre-line mt-2 font-medium leading-relaxed" id="docCompAddress"></p>
             </div>
           </div>
 
-        </div>
-
-        <!-- Line Items Table -->
-        <div class="mb-5 overflow-hidden border border-slate-200 rounded" id="boxTable">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead>
-              <tr style="background-color: var(--brand-light); color: var(--brand-dark);" class="border-b border-slate-200 font-bold uppercase text-[11px]" id="docTableHeader">
-                <!-- Dynamically populated via JS -->
-              </tr>
-            </thead>
-            <tbody id="docTableBody" class="divide-y divide-slate-200 text-slate-700">
-              <!-- Dynamically populated via JS -->
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Words and Totals Flex Wrapper -->
-        <div class="flex flex-col sm:flex-row justify-between items-start gap-4 mb-6" id="previewSummaryBox">
-          
-          <!-- Amount in Words -->
-          <div class="flex-1 bg-slate-50 border-l-4 p-2.5 rounded text-xs w-full" style="border-color: var(--brand-color);" id="boxAmountWords">
-            <span class="font-bold text-slate-500 text-[10px] uppercase block mb-0.5">Amount in Words:</span>
-            <span id="docWords" class="font-semibold text-slate-800">Zero Only</span>
+          <!-- Document Main Title Bar -->
+          <div class="text-center py-2 px-4 rounded-sm text-white font-bold text-sm sm:text-base tracking-widest uppercase mb-6 shadow-sm" style="background-color: var(--brand-color);" id="docTitleBar">
+            INVOICE
           </div>
 
-          <!-- Totals Breakdown -->
-          <div class="w-full sm:w-64 text-xs space-y-1.5" id="boxTotalsArea">
-            <div class="flex justify-between text-slate-600 border-b border-slate-100 pb-1" id="rowSubtotal">
-              <span>Subtotal:</span>
-              <span class="font-medium"><span class="curr-sym">₹</span><span id="docSubtotal">0.00</span></span>
-            </div>
+          <!-- Meta Grid (Quotation Details & Quotation To) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-6 text-xs" id="previewMetaGrid">
             
-            <div class="flex justify-between text-red-600 border-b border-slate-100 pb-1" id="rowDiscount">
-              <span>Discount:</span>
-              <span class="font-medium">- <span class="curr-sym">₹</span><span id="docDiscount">0.00</span></span>
+            <!-- Billed To Box -->
+            <div class="border border-slate-200 rounded p-3 bg-slate-50/50" id="boxQuoteTo">
+              <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-2 tracking-wider">Billed To:</div>
+              <p class="font-medium text-slate-800 whitespace-pre-line leading-relaxed text-[11px] sm:text-xs" id="docCustomer"></p>
             </div>
 
-            <div class="flex justify-between text-slate-600 border-b border-slate-100 pb-1" id="rowTax">
-              <span>Tax (<span id="docTaxRate">0</span>%):</span>
-              <span class="font-medium">+ <span class="curr-sym">₹</span><span id="docTaxAmount">0.00</span></span>
+            <!-- Doc Details Box -->
+            <div class="border border-slate-200 rounded p-3 bg-slate-50/50" id="boxQuoteDetails">
+              <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-2 tracking-wider">Document Details:</div>
+              <div class="space-y-1.5 text-slate-700 text-[11px] sm:text-xs">
+                <div class="flex justify-between items-center"><span>Document No:</span><strong id="docQuoteNo" class="text-slate-900 bg-white px-2 py-0.5 border border-slate-100 rounded"></strong></div>
+                <div class="flex justify-between items-center"><span>Date:</span><strong id="docQuoteDate" class="text-slate-900 bg-white px-2 py-0.5 border border-slate-100 rounded"></strong></div>
+              </div>
             </div>
 
-            <div class="flex justify-between text-sm font-bold pt-1.5 border-t-2" style="border-color: var(--brand-color); color: var(--brand-color);" id="rowGrandTotal">
-              <span>Grand Total:</span>
-              <span><span class="curr-sym">₹</span><span id="docGrandTotal">0.00</span></span>
+          </div>
+
+          <!-- Line Items Table (Mobile responsive wrapper) -->
+          <div class="mb-6 rounded border border-slate-200 w-full table-responsive-wrapper" id="boxTable">
+            <table class="w-full text-left border-collapse min-w-[500px] sm:min-w-full">
+              <thead>
+                <tr style="background-color: var(--brand-light); color: var(--brand-dark);" class="border-b border-slate-200 font-bold uppercase text-[10px] sm:text-[11px]" id="docTableHeader">
+                  <!-- Dynamically populated via JS -->
+                </tr>
+              </thead>
+              <tbody id="docTableBody" class="divide-y divide-slate-200 text-slate-700 text-[11px] sm:text-xs">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Words and Totals Flex Wrapper -->
+          <div class="flex flex-col sm:flex-row justify-between items-start gap-5 mb-8 print-break-inside-avoid" id="previewSummaryBox">
+            
+            <!-- Amount in Words -->
+            <div class="flex-1 bg-slate-50 border-l-[3px] p-3 rounded-r text-xs w-full" style="border-color: var(--brand-color);" id="boxAmountWords">
+              <span class="font-bold text-slate-400 text-[10px] uppercase block mb-1 tracking-wider">Amount in Words (INR):</span>
+              <span id="docWords" class="font-bold text-slate-700 italic leading-snug">Zero Only</span>
+            </div>
+
+            <!-- Totals Breakdown -->
+            <div class="w-full sm:w-64 text-xs space-y-2 bg-slate-50/50 p-3 border border-slate-100 rounded" id="boxTotalsArea">
+              <div class="flex justify-between text-slate-600 border-b border-slate-200/60 pb-1.5" id="rowSubtotal">
+                <span>Subtotal:</span>
+                <span class="font-medium"><span class="curr-sym text-slate-400 mr-0.5">₹</span><span id="docSubtotal">0.00</span></span>
+              </div>
+              
+              <div class="flex justify-between text-emerald-600 border-b border-slate-200/60 pb-1.5" id="rowDiscount">
+                <span>Discount:</span>
+                <span class="font-medium">- <span class="curr-sym text-emerald-400 mr-0.5">₹</span><span id="docDiscount">0.00</span></span>
+              </div>
+
+              <div class="flex justify-between text-slate-600 border-b border-slate-200/60 pb-1.5" id="rowTax">
+                <span>Tax (<span id="docTaxRate">0</span>%):</span>
+                <span class="font-medium">+ <span class="curr-sym text-slate-400 mr-0.5">₹</span><span id="docTaxAmount">0.00</span></span>
+              </div>
+
+              <div class="flex justify-between text-sm sm:text-base font-bold pt-2 border-t-2" style="border-color: var(--brand-color); color: var(--brand-color);" id="rowGrandTotal">
+                <span>Total:</span>
+                <span><span class="curr-sym mr-0.5">₹</span><span id="docGrandTotal">0.00</span></span>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Footer Extras (Bank Details & Terms) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[10px] sm:text-[11px] mb-10 print-break-inside-avoid" id="previewFooterExtras">
+            
+            <div class="border border-slate-200 rounded p-3 bg-slate-50/30" id="boxBank">
+              <div class="font-bold text-[9px] sm:text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1.5 tracking-wider">Bank Details:</div>
+              <p id="docBank" class="whitespace-pre-line text-slate-600 font-mono"></p>
+            </div>
+
+            <div class="border border-slate-200 rounded p-3 bg-slate-50/30" id="boxTerms">
+              <div class="font-bold text-[9px] sm:text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1.5 tracking-wider">Terms & Conditions:</div>
+              <p id="docTerms" class="whitespace-pre-line text-slate-600 leading-relaxed"></p>
+            </div>
+
+          </div>
+
+          <!-- Signatures Block -->
+          <div class="mt-auto pt-10 flex justify-between items-end text-xs print-break-inside-avoid" id="boxSignatures">
+            <div class="text-center w-32 sm:w-40">
+              <div class="border-t-2 border-slate-300 pt-1.5 font-semibold text-slate-600 text-[10px] sm:text-xs">Customer Signature</div>
+            </div>
+            <div class="text-center w-40 sm:w-48">
+              <div class="border-t-2 border-slate-300 pt-1.5 font-semibold text-slate-600 text-[10px] sm:text-xs" id="docSignatoryLabel">Authorized Signatory</div>
             </div>
           </div>
 
         </div>
-
-        <!-- Footer Extras (Bank Details & Terms) -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-8" id="previewFooterExtras">
-          
-          <div class="border border-slate-200 rounded p-2.5 bg-slate-50/30" id="boxBank">
-            <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1">Bank Details:</div>
-            <p id="docBank" class="whitespace-pre-line text-slate-700 leading-relaxed"></p>
-          </div>
-
-          <div class="border border-slate-200 rounded p-2.5 bg-slate-50/30" id="boxTerms">
-            <div class="font-bold text-[10px] uppercase text-slate-400 border-b border-slate-200 pb-1 mb-1">Terms & Conditions:</div>
-            <p id="docTerms" class="whitespace-pre-line text-slate-700 leading-relaxed"></p>
-          </div>
-
-        </div>
-
-        <!-- Signatures Block -->
-        <div class="mt-auto pt-8 flex justify-between items-end text-xs" id="boxSignatures">
-          <div class="text-center w-40">
-            <div class="border-t border-slate-400 pt-1 font-semibold text-slate-700">Customer Signature</div>
-          </div>
-          <div class="text-center w-48">
-            <div class="border-t border-slate-400 pt-1 font-semibold text-slate-700" id="docSignatoryLabel">Authorized Signatory</div>
-          </div>
-        </div>
-
       </div>
     </section>
 
   </main>
 
   <!-- Saved Quotes Modal -->
-  <div id="savedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="savedModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
     <div class="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
       <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between">
-        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-folder-open text-purple-400"></i> Saved Quotations</h3>
+        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-folder-open text-purple-400"></i> Saved Documents</h3>
         <button onclick="closeLoadModal()" class="text-slate-400 hover:text-white text-lg font-bold">&times;</button>
       </div>
-      <div class="p-4 max-h-80 overflow-y-auto space-y-2" id="savedQuotesList">
+      <div class="p-4 max-h-[60vh] overflow-y-auto space-y-2" id="savedQuotesList">
         <!-- List inserted by JS -->
       </div>
     </div>
   </div>
 
   <!-- User Manual / Documentation Modal -->
-  <div id="guideModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
+  <div id="guideModal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4 transition-opacity">
     <div class="bg-white rounded-xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between border-b border-slate-800">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-base font-bold">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white text-base font-bold shrink-0">
             <i class="fa-solid fa-book"></i>
           </div>
           <div>
-            <h3 class="font-bold text-base">User Manual & Feature Guide</h3>
-            <p class="text-xs text-slate-400">Step-by-step instructions for Quotation Creator Pro</p>
+            <h3 class="font-bold text-sm md:text-base">Quick Start Guide</h3>
+            <p class="text-[10px] md:text-xs text-slate-400">How to use Mobile Optimized Invoice Maker</p>
           </div>
         </div>
         <button onclick="closeGuideModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
       </div>
 
-      <div class="p-6 overflow-y-auto space-y-5 text-xs text-slate-700 leading-relaxed">
+      <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-700 leading-relaxed custom-scrollbar">
         
-        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 text-emerald-900">
-          <strong class="font-semibold text-emerald-900 text-sm block mb-1">🇮🇳 Customized for Indian Businesses (GST Ready)</strong>
-          This application automatically formats amounts in Indian Rupees (₹) with Lakhs & Crores word conversion, and supports company/customer GSTIN numbers and HSN/SAC codes.
+        <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 text-blue-900">
+          <strong class="font-semibold text-blue-900 text-sm block mb-1">📱 Fully Mobile Responsive</strong>
+          This version is heavily optimized for mobile devices. The preview canvas scales down intelligently to fit your screen, and table overflows horizontally for easy touch scrolling.
         </div>
 
-        <!-- Guide Section 1 -->
-        <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5 bg-slate-50/50">
+        <div class="border border-slate-200 rounded-lg p-3 space-y-1 bg-slate-50/50">
+          <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2 text-brand">
+            <i class="fa-solid fa-align-center"></i> Centered Header Design
+          </h4>
+          <p>The company name and logo are now beautifully <strong>centered aligned</strong> at the top of the A4 document for a more professional corporate look.</p>
+        </div>
+
+        <div class="border border-slate-200 rounded-lg p-3 space-y-1 bg-slate-50/50">
           <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2 text-indigo-700">
-            <i class="fa-solid fa-table-columns"></i> 1. Dynamic Columns & Row Removal
+            <i class="fa-solid fa-layer-group"></i> Section-Wise Management
           </h4>
-          <p>
-            - <strong>Add Custom Columns:</strong> Go to <em>Columns & Table Structure Manager</em>, type a name (e.g., <code>HSN Code</code>, <code>Unit</code>, <code>Size</code>) and click <strong>+ Add Column</strong>.<br>
-            - <strong>Delete Any Column:</strong> Click the red trash icon <i class="fa-solid fa-trash-can text-red-500"></i> on ANY column badge to remove it. You can even delete standard columns like Qty or Rate if you only need a lump-sum item list.<br>
-            - <strong>Delete/Add Items:</strong> Use the <strong>+ Add Row</strong> or <strong>Remove</strong> buttons in the Line Items Editor.
-          </p>
+          <p>The editor is now divided into 4 logical steps (General Setup, Profile, Invoice Details, Products). Click the headers to open/close sections.</p>
         </div>
 
-        <!-- Guide Section 2 -->
-        <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5 bg-slate-50/50">
-          <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2 text-amber-700">
-            <i class="fa-solid fa-sliders"></i> 2. Field & Section Hide/Show Toggles
-          </h4>
-          <p>
-            - Open <strong>Section Visibility Toggles</strong> in the left sidebar.<br>
-            - Uncheck any field (e.g., <em>Amount in Words</em>, <em>Subtotal</em>, <em>Tax Section</em>, <em>Bank Details</em>, <em>Signature</em>) to remove it from the document.<br>
-            - <strong>Quick Preset Buttons:</strong>
-              <ul class="list-disc list-inside ml-2 mt-1 space-y-0.5 text-slate-600">
-                <li><code>Full Quote</code>: Restores all fields.</li>
-                <li><code>Table Only Mode</code>: Instantly hides all extra boxes and shows strictly the Header + Table view.</li>
-              </ul>
-          </p>
-        </div>
-
-        <!-- Guide Section 3 -->
-        <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5 bg-slate-50/50">
-          <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2 text-purple-700">
-            <i class="fa-solid fa-palette"></i> 3. Branding, Logo & Theme Colors
-          </h4>
-          <p>
-            - <strong>Company Logo:</strong> Click <em>Upload Company Logo</em> to add your business logo.<br>
-            - <strong>Theme Color:</strong> Pick any color using the color picker to automatically customize table borders, total badges, and headers.
-          </p>
-        </div>
-
-        <!-- Guide Section 4 -->
-        <div class="border border-slate-200 rounded-lg p-3.5 space-y-1.5 bg-slate-50/50">
+        <div class="border border-slate-200 rounded-lg p-3 space-y-1 bg-slate-50/50">
           <h4 class="font-bold text-slate-900 text-xs flex items-center gap-2 text-emerald-700">
-            <i class="fa-solid fa-floppy-disk"></i> 4. Saving Drafts & Printing / Exporting PDF
+            <i class="fa-solid fa-floppy-disk"></i> Printing on Mobile
           </h4>
-          <p>
-            - <strong>Save Drafts:</strong> Click <strong>Save Draft</strong> in the top menu to save quotes into local browser storage.<br>
-            - <strong>Load Saved Quotes:</strong> Click <strong>Saved Quotes</strong> to open previously saved estimations.<br>
-            - <strong>Print / Save as PDF:</strong> Click <strong>Print / Save PDF</strong> or press <code>Ctrl + P</code>. Select <em>"Save as PDF"</em> as your printer destination to download a crisp PDF file.
-          </p>
+          <p>Use the <strong>Print PDF</strong> button. On mobile devices, this will open the system print dialog where you can choose "Save as PDF" to generate the file locally.</p>
         </div>
 
       </div>
 
       <div class="bg-slate-100 px-5 py-3 border-t border-slate-200 flex justify-end">
-        <button onclick="closeGuideModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-md text-xs shadow transition">
-          Got it! Close Manual
+        <button onclick="closeGuideModal()" class="px-5 py-2 bg-slate-800 hover:bg-slate-900 text-white font-semibold rounded-md text-xs shadow transition">
+          Got it!
         </button>
       </div>
     </div>
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-xl border border-slate-700 transform translate-y-20 opacity-0 transition-all z-50 flex items-center gap-2">
+  <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-lg shadow-2xl border border-slate-700 transform translate-y-24 opacity-0 transition-all duration-300 z-50 flex items-center gap-2">
     <i class="fa-solid fa-circle-check text-emerald-400" id="toastIcon"></i>
     <span id="toastMsg">Action completed!</span>
   </div>
 
   <script>
-    // Initial Column Definitions (Now fully customizable/removable)
+    // Initial Column Definitions
     let columns = [
       { id: 'sr', label: 'Sr.', type: 'sr', width: '40px', align: 'text-center' },
       { id: 'desc', label: 'Description', type: 'desc', width: '', align: 'text-left' },
-      { id: 'hsn', label: 'HSN/SAC', type: 'custom', width: '85px', align: 'text-center' },
-      { id: 'qty', label: 'Qty', type: 'qty', width: '65px', align: 'text-center' },
-      { id: 'rate', label: 'Rate (₹)', type: 'rate', width: '95px', align: 'text-right' },
-      { id: 'amount', label: 'Amount (₹)', type: 'amount', width: '105px', align: 'text-right' }
+      { id: 'hsn', label: 'HSN/SAC', type: 'custom', width: '80px', align: 'text-center' },
+      { id: 'qty', label: 'Qty', type: 'qty', width: '55px', align: 'text-center' },
+      { id: 'rate', label: 'Rate (₹)', type: 'rate', width: '85px', align: 'text-right' },
+      { id: 'amount', label: 'Amount (₹)', type: 'amount', width: '95px', align: 'text-right' }
     ];
 
     // Initial Line Items
     let items = [
-      { id: 1, desc: 'Executive Ergonomic Office Chair (Mesh Back)', qty: 5, rate: 8500, customValues: { hsn: '9403' } },
-      { id: 2, desc: 'Teak Wood Conference Table (8 Seater)', qty: 1, rate: 45000, customValues: { hsn: '9403' } }
+      { id: 1, desc: 'Website Development (Frontend + Backend)', qty: 1, rate: 45000, customValues: { hsn: '9983' } },
+      { id: 2, desc: 'Domain & Hosting (1 Year)', qty: 1, rate: 5500, customValues: { hsn: '9983' } }
     ];
 
     let logoDataUrl = '';
 
-    // On Application Startup
     window.onload = () => {
       document.getElementById('quoteDate').valueAsDate = new Date();
+      
+      // Initialize accordions: Open only Section 2 & 4 by default for quick entry
+      ['secGeneral', 'secClient'].forEach(id => {
+         const el = document.getElementById(id);
+         el.style.maxHeight = '0px';
+         el.style.padding = '0px';
+      });
+      ['secBusiness', 'secForm4'].forEach(id => { // secForm4 is pseudo id, handle real ones
+         // Handled in HTML default state
+      });
+      // Force open Business and Table editor
+      document.getElementById('secBusiness').style.maxHeight = '1000px';
+      // section 4 is always open (doesn't have accordion collapse)
+
       renderColumnList();
       renderItemsForm();
       renderPreview();
     };
 
-    function openGuideModal() {
-      document.getElementById('guideModal').classList.remove('hidden');
-    }
-
-    function closeGuideModal() {
-      document.getElementById('guideModal').classList.add('hidden');
+    function toggleSection(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById('icon' + id.charAt(0).toUpperCase() + id.slice(1));
+      
+      if (el.style.maxHeight && el.style.maxHeight !== '0px') {
+        el.style.maxHeight = '0px';
+        el.style.paddingTop = '0px';
+        el.style.paddingBottom = '0px';
+        if (icon) icon.classList.add('rotate-180');
+      } else {
+        el.style.maxHeight = '2000px'; // Arbitrary large number
+        el.style.paddingTop = '1rem'; // 16px
+        el.style.paddingBottom = '1rem';
+        if (icon) icon.classList.remove('rotate-180');
+      }
     }
 
     function showToast(msg, isError = false) {
@@ -655,40 +663,32 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
       
       toastMsg.innerText = msg;
       toastIcon.className = isError ? 'fa-solid fa-circle-exclamation text-red-400' : 'fa-solid fa-circle-check text-emerald-400';
-      toast.classList.remove('translate-y-20', 'opacity-0');
+      toast.classList.remove('translate-y-24', 'opacity-0');
       
       setTimeout(() => {
-        toast.classList.add('translate-y-20', 'opacity-0');
+        toast.classList.add('translate-y-24', 'opacity-0');
       }, 3000);
     }
 
-    function toggleSection(id) {
-      const el = document.getElementById(id);
-      const icon = document.getElementById('icon' + id.charAt(0).toUpperCase() + id.slice(1));
-      if (el) {
-        el.classList.toggle('hidden');
-        if (icon) icon.classList.toggle('rotate-180');
-      }
+    function openGuideModal() { document.getElementById('guideModal').classList.remove('hidden'); }
+    function closeGuideModal() { document.getElementById('guideModal').classList.add('hidden'); }
+    function openLoadModal() { 
+      renderSavedList();
+      document.getElementById('savedModal').classList.remove('hidden'); 
     }
+    function closeLoadModal() { document.getElementById('savedModal').classList.add('hidden'); }
 
     function renderColumnList() {
       const container = document.getElementById('columnList');
       container.innerHTML = '';
-
       columns.forEach((col) => {
-        const div = document.createElement('div');
-        div.className = 'flex items-center justify-between bg-slate-50 px-2.5 py-1.5 rounded border border-slate-200 text-xs';
-        
-        div.innerHTML = `
-          <div class="flex items-center gap-2">
-            <i class="fa-solid fa-grip-vertical text-slate-300"></i>
-            <span class="font-medium text-purple-900 font-semibold">${col.label}</span>
-          </div>
-          <button onclick="removeColumn('${col.id}')" class="text-red-500 hover:text-red-700 px-1.5 py-0.5 hover:bg-red-50 rounded" title="Remove column">
-            <i class="fa-solid fa-trash-can"></i>
-          </button>
+        const span = document.createElement('span');
+        span.className = 'inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 px-2 py-1 rounded text-[10px] font-semibold border border-slate-200';
+        span.innerHTML = `
+          ${col.label} 
+          <i class="fa-solid fa-xmark text-red-500 cursor-pointer hover:text-red-700 ml-1" onclick="removeColumn('${col.id}')"></i>
         `;
-        container.appendChild(div);
+        container.appendChild(span);
       });
     }
 
@@ -703,7 +703,7 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
         id: colId,
         label: colName,
         type: 'custom',
-        width: '90px',
+        width: '80px',
         align: 'text-center'
       });
 
@@ -715,13 +715,13 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
     }
 
     function removeColumn(colId) {
-      if (columns.length <= 1) return showToast('At least 1 column must remain in the table!', true);
+      if (columns.length <= 1) return showToast('At least 1 column must remain!', true);
       columns = columns.filter(c => c.id !== colId);
       items.forEach(item => { if (item.customValues) delete item.customValues[colId]; });
       renderColumnList();
       renderItemsForm();
       renderPreview();
-      showToast('Column removed from table');
+      showToast('Column removed');
     }
 
     function renderItemsForm() {
@@ -733,92 +733,76 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
 
       items.forEach((item, index) => {
         const card = document.createElement('div');
-        card.className = 'p-3 bg-slate-50 rounded-lg border border-slate-200 space-y-2 relative';
+        card.className = 'p-3 bg-white rounded-lg border border-slate-200 shadow-sm space-y-2.5 relative';
 
         let customInputsHtml = '';
         columns.filter(c => c.type === 'custom').forEach(c => {
           const val = (item.customValues && item.customValues[c.id]) || '';
           customInputsHtml += `
             <div>
-              <label class="block text-[10px] font-medium text-purple-800 mb-0.5">${c.label}</label>
-              <input type="text" value="${val}" oninput="updateItemCustomVal(${item.id}, '${c.id}', this.value)" class="w-full text-xs p-1.5 border border-purple-200 rounded bg-white">
+              <label class="block text-[9px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">${c.label}</label>
+              <input type="text" value="${val}" oninput="updateItemCustomVal(${item.id}, '${c.id}', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded bg-slate-50 focus:ring-1 focus:ring-brand">
             </div>
           `;
         });
 
         const qtyRateHtml = (hasQty || hasRate) ? `
-          <div class="grid grid-cols-3 gap-2">
+          <div class="grid grid-cols-3 gap-2 mt-2">
             ${hasQty ? `
             <div>
-              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Quantity</label>
-              <input type="number" min="1" value="${item.qty}" oninput="updateItemField(${item.id}, 'qty', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded bg-white text-center">
+              <label class="block text-[9px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Qty</label>
+              <input type="number" min="1" value="${item.qty}" oninput="updateItemField(${item.id}, 'qty', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-brand text-center font-medium">
             </div>` : ''}
             ${hasRate ? `
             <div>
-              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Rate (₹)</label>
-              <input type="number" min="0" value="${item.rate}" oninput="updateItemField(${item.id}, 'rate', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded bg-white text-right">
+              <label class="block text-[9px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Rate</label>
+              <input type="number" min="0" value="${item.rate}" oninput="updateItemField(${item.id}, 'rate', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded focus:ring-1 focus:ring-brand text-right font-medium">
             </div>` : ''}
             <div>
-              <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Line Amount (₹)</label>
-              <input type="text" readonly value="${(item.qty * item.rate).toFixed(2)}" class="w-full text-xs p-1.5 border border-slate-200 rounded bg-slate-100 font-semibold text-right text-slate-700">
+              <label class="block text-[9px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Line Total</label>
+              <input type="text" readonly value="${(item.qty * item.rate).toFixed(2)}" class="w-full text-xs p-1.5 border border-slate-200 rounded bg-slate-100 font-bold text-right text-slate-800 outline-none">
             </div>
           </div>
         ` : '';
 
         card.innerHTML = `
-          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
-            <span class="font-bold text-xs text-slate-500">Item #${index + 1}</span>
-            <button onclick="removeItemRow(${item.id})" class="text-red-500 hover:text-red-700 text-xs font-semibold flex items-center gap-1">
-              <i class="fa-solid fa-trash-can"></i> Remove Item
+          <div class="flex items-center justify-between pb-1 border-b border-slate-100">
+            <span class="font-bold text-[10px] text-brand bg-brand-light px-2 py-0.5 rounded uppercase tracking-wider">Item ${index + 1}</span>
+            <button onclick="removeItemRow(${item.id})" class="text-slate-400 hover:text-red-600 text-xs transition">
+              <i class="fa-solid fa-trash-can"></i>
             </button>
           </div>
 
           <div>
-            <label class="block text-[10px] font-medium text-slate-600 mb-0.5">Item Description</label>
-            <input type="text" value="${item.desc}" oninput="updateItemField(${item.id}, 'desc', this.value)" class="w-full text-xs p-1.5 border border-slate-300 rounded bg-white" placeholder="Product name or description...">
+            <label class="block text-[9px] uppercase tracking-wider font-bold text-slate-400 mb-0.5">Description</label>
+            <textarea rows="2" oninput="updateItemField(${item.id}, 'desc', this.value)" class="w-full text-xs p-2 border border-slate-300 rounded focus:ring-1 focus:ring-brand font-medium text-slate-800 resize-none">${item.desc}</textarea>
           </div>
 
-          ${customInputsHtml ? `<div class="grid grid-cols-2 gap-2 bg-purple-50/50 p-2 rounded border border-purple-100">${customInputsHtml}</div>` : ''}
-
+          ${customInputsHtml ? `<div class="grid grid-cols-2 gap-2 pt-1">${customInputsHtml}</div>` : ''}
           ${qtyRateHtml}
         `;
-
         container.appendChild(card);
       });
     }
 
     function addItemRow() {
-      const newItem = {
-        id: Date.now(),
-        desc: '',
-        qty: 1,
-        rate: 0,
-        customValues: {}
-      };
-      items.push(newItem);
-      renderItemsForm();
-      renderPreview();
+      items.push({ id: Date.now(), desc: '', qty: 1, rate: 0, customValues: {} });
+      renderItemsForm(); renderPreview();
     }
 
     function removeItemRow(id) {
-      if (items.length <= 1) return showToast('At least 1 item is required', true);
+      if (items.length <= 1) return showToast('At least 1 item required', true);
       items = items.filter(i => i.id !== id);
-      renderItemsForm();
-      renderPreview();
+      renderItemsForm(); renderPreview();
     }
 
     function updateItemField(id, field, val) {
       const item = items.find(i => i.id === id);
       if (item) {
-        if (field === 'qty' || field === 'rate') {
-          item[field] = parseFloat(val) || 0;
-        } else {
-          item[field] = val;
-        }
+        item[field] = (field === 'qty' || field === 'rate') ? (parseFloat(val) || 0) : val;
         renderPreview();
       }
     }
-
     function updateItemCustomVal(id, colId, val) {
       const item = items.find(i => i.id === id);
       if (item) {
@@ -829,68 +813,35 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
     }
 
     function applyPresetMode(mode) {
-      const toggles = {
-        toggleLogo: true,
-        toggleHeader: true,
-        toggleQuoteDetails: true,
-        toggleQuoteTo: true,
-        toggleTable: true,
-        toggleWords: true,
-        toggleSubtotal: true,
-        toggleDiscount: true,
-        toggleTax: true,
-        toggleGrandTotal: true,
-        toggleBank: true,
-        toggleTerms: true,
-        toggleSignatures: true
-      };
-
-      if (mode === 'table_only') {
-        toggles.toggleQuoteDetails = false;
-        toggles.toggleQuoteTo = false;
-        toggles.toggleWords = false;
-        toggles.toggleSubtotal = false;
-        toggles.toggleDiscount = false;
-        toggles.toggleTax = false;
-        toggles.toggleBank = false;
-        toggles.toggleTerms = false;
-        toggles.toggleSignatures = false;
-        showToast('Activated "Table Only" Mode!');
-      } else if (mode === 'minimal') {
-        toggles.toggleWords = false;
-        toggles.toggleBank = false;
-        toggles.toggleTerms = false;
-        showToast('Activated Minimal Mode!');
-      } else {
-        showToast('Restored Full Quotation Mode!');
-      }
-
-      Object.keys(toggles).forEach(k => {
-        const el = document.getElementById(k);
-        if (el) el.checked = toggles[k];
+      const toggles = ['toggleLogo','toggleHeader','toggleQuoteDetails','toggleQuoteTo','toggleTable','toggleWords','toggleSubtotal','toggleDiscount','toggleTax','toggleGrandTotal','toggleBank','toggleTerms','toggleSignatures'];
+      let state = true;
+      if (mode === 'table_only') state = false;
+      
+      toggles.forEach(t => {
+        const el = document.getElementById(t);
+        if(el) {
+          if (mode === 'table_only') {
+             el.checked = (t === 'toggleHeader' || t === 'toggleTable');
+          } else {
+             el.checked = true;
+          }
+        }
       });
-
       updateVisibility();
+      showToast(`Applied ${mode.replace('_', ' ')} layout`);
     }
 
-    function updateVisibility() {
-      renderPreview();
-    }
+    function updateVisibility() { renderPreview(); }
 
     function changeThemeColor(colorHex) {
       document.documentElement.style.setProperty('--brand-color', colorHex);
       document.getElementById('appLogoBadge').style.backgroundColor = colorHex;
-      document.documentElement.style.setProperty('--brand-dark', adjustColor(colorHex, -30));
-      document.documentElement.style.setProperty('--brand-light', colorHex + '15');
+      document.getElementById('themeColor').value = colorHex;
       renderPreview();
     }
 
     function changeFont(fontCss) {
       document.documentElement.style.setProperty('--doc-font', fontCss);
-    }
-
-    function adjustColor(color, amount) {
-      return '#' + color.replace(/^#/, '').replace(/../g, c => ('0'+Math.min(255, Math.max(0, parseInt(c, 16) + amount)).toString(16)).substr(-2));
     }
 
     function handleLogoUpload(e) {
@@ -900,37 +851,37 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
         reader.onload = function(evt) {
           logoDataUrl = evt.target.result;
           renderPreview();
-          showToast('Company logo updated!');
+          showToast('Company logo updated');
         }
         reader.readAsDataURL(file);
       }
     }
 
+    // Core Rendering Function
     function renderPreview() {
-      // Force INR ₹ Currency Symbol
-      document.querySelectorAll('.curr-sym').forEach(el => el.innerText = '₹');
+      // Collect Visibilities
+      const v = {
+        logo: document.getElementById('toggleLogo').checked,
+        header: document.getElementById('toggleHeader').checked,
+        details: document.getElementById('toggleQuoteDetails').checked,
+        to: document.getElementById('toggleQuoteTo').checked,
+        table: document.getElementById('toggleTable').checked,
+        words: document.getElementById('toggleWords').checked,
+        sub: document.getElementById('toggleSubtotal').checked,
+        disc: document.getElementById('toggleDiscount').checked,
+        tax: document.getElementById('toggleTax').checked,
+        grand: document.getElementById('toggleGrandTotal').checked,
+        bank: document.getElementById('toggleBank').checked,
+        terms: document.getElementById('toggleTerms').checked,
+        sign: document.getElementById('toggleSignatures').checked
+      };
 
-      // Section Visibility Checkboxes
-      const visLogo = document.getElementById('toggleLogo').checked;
-      const visHeader = document.getElementById('toggleHeader').checked;
-      const visQuoteDetails = document.getElementById('toggleQuoteDetails').checked;
-      const visQuoteTo = document.getElementById('toggleQuoteTo').checked;
-      const visTable = document.getElementById('toggleTable').checked;
-      const visWords = document.getElementById('toggleWords').checked;
-      const visSubtotal = document.getElementById('toggleSubtotal').checked;
-      const visDiscount = document.getElementById('toggleDiscount').checked;
-      const visTax = document.getElementById('toggleTax').checked;
-      const visGrandTotal = document.getElementById('toggleGrandTotal').checked;
-      const visBank = document.getElementById('toggleBank').checked;
-      const visTerms = document.getElementById('toggleTerms').checked;
-      const visSignatures = document.getElementById('toggleSignatures').checked;
-
-      // Header Visibility
-      document.getElementById('previewHeaderRow').style.display = (visHeader || visLogo) ? 'flex' : 'none';
-      document.getElementById('previewCompInfo').style.display = visHeader ? 'block' : 'none';
+      // Header (Centered)
+      document.getElementById('previewHeaderRow').style.display = (v.header || v.logo) ? 'flex' : 'none';
+      document.getElementById('previewCompInfo').style.display = v.header ? 'block' : 'none';
       
       const logoImg = document.getElementById('docLogoImg');
-      if (visLogo && logoDataUrl) {
+      if (v.logo && logoDataUrl) {
         logoImg.src = logoDataUrl;
         logoImg.classList.remove('hidden');
       } else {
@@ -939,114 +890,97 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
 
       document.getElementById('docCompName').innerText = document.getElementById('compName').value || 'COMPANY NAME';
       document.getElementById('docCompAddress').innerText = document.getElementById('compAddress').value;
-      document.getElementById('docTitleBar').innerText = document.getElementById('docTitleLabel').value || 'QUOTATION';
+      document.getElementById('docTitleBar').innerText = document.getElementById('docTitleLabel').value || 'INVOICE';
 
-      // Meta Grid Toggles
-      document.getElementById('previewMetaGrid').style.display = (visQuoteDetails || visQuoteTo) ? 'grid' : 'none';
-      document.getElementById('boxQuoteTo').style.display = visQuoteTo ? 'block' : 'none';
-      document.getElementById('boxQuoteDetails').style.display = visQuoteDetails ? 'block' : 'none';
+      // Meta Grid
+      document.getElementById('previewMetaGrid').style.display = (v.details || v.to) ? 'grid' : 'none';
+      document.getElementById('boxQuoteTo').style.display = v.to ? 'block' : 'none';
+      document.getElementById('boxQuoteDetails').style.display = v.details ? 'block' : 'none';
 
-      document.getElementById('docCustomer').innerText = document.getElementById('customerDetails').value || 'Customer Details...';
+      document.getElementById('docCustomer').innerText = document.getElementById('customerDetails').value || 'Client Details...';
       document.getElementById('docQuoteNo').innerText = document.getElementById('quoteNo').value || '---';
-      
-      const dateVal = document.getElementById('quoteDate').value;
-      document.getElementById('docQuoteDate').innerText = dateVal ? new Date(dateVal).toLocaleDateString('en-IN') : '---';
+      const dVal = document.getElementById('quoteDate').value;
+      document.getElementById('docQuoteDate').innerText = dVal ? new Date(dVal).toLocaleDateString('en-IN') : '---';
 
-      // Render Table Header dynamically according to columns
-      const headerTr = document.getElementById('docTableHeader');
-      headerTr.innerHTML = '';
+      // Table Generation
+      const thRow = document.getElementById('docTableHeader');
+      thRow.innerHTML = '';
       columns.forEach(col => {
         const th = document.createElement('th');
         th.className = `p-2 ${col.align}`;
-        if (col.width) th.style.width = col.width;
+        if(col.width) th.style.width = col.width;
         th.innerText = col.label;
-        headerTr.appendChild(th);
+        thRow.appendChild(th);
       });
 
-      // Render Table Body
-      const tableBody = document.getElementById('docTableBody');
-      tableBody.innerHTML = '';
-      document.getElementById('boxTable').style.display = visTable ? 'block' : 'none';
+      const tbBody = document.getElementById('docTableBody');
+      tbBody.innerHTML = '';
+      document.getElementById('boxTable').style.display = v.table ? 'block' : 'none';
 
       let subtotal = 0;
-
-      items.forEach((item, index) => {
-        const rowAmount = (item.qty || 0) * (item.rate || 0);
-        subtotal += rowAmount;
-
+      items.forEach((item, idx) => {
+        const rAmt = (item.qty || 0) * (item.rate || 0);
+        subtotal += rAmt;
         const tr = document.createElement('tr');
-        tr.className = index % 2 === 0 ? 'bg-white' : 'bg-slate-50/50';
+        tr.className = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/50';
 
-        let rowHtml = '';
+        let rHtml = '';
         columns.forEach(col => {
-          if (col.id === 'sr') {
-            rowHtml += `<td class="p-2 text-center text-slate-400 font-medium">${index + 1}</td>`;
-          } else if (col.id === 'desc') {
-            rowHtml += `<td class="p-2 font-medium text-slate-800">${item.desc || '---'}</td>`;
-          } else if (col.id === 'qty') {
-            rowHtml += `<td class="p-2 text-center">${item.qty}</td>`;
-          } else if (col.id === 'rate') {
-            rowHtml += `<td class="p-2 text-right">${item.rate.toFixed(2)}</td>`;
-          } else if (col.id === 'amount') {
-            rowHtml += `<td class="p-2 text-right font-semibold text-slate-800">${rowAmount.toFixed(2)}</td>`;
-          } else if (col.type === 'custom') {
-            const val = (item.customValues && item.customValues[col.id]) || '-';
-            rowHtml += `<td class="p-2 text-center text-purple-900 font-medium">${val}</td>`;
-          }
+          if (col.id === 'sr') rHtml += `<td class="p-2.5 text-center text-slate-400 font-medium">${idx + 1}</td>`;
+          else if (col.id === 'desc') rHtml += `<td class="p-2.5 font-semibold text-slate-800 whitespace-pre-wrap">${item.desc || '-'}</td>`;
+          else if (col.id === 'qty') rHtml += `<td class="p-2.5 text-center">${item.qty}</td>`;
+          else if (col.id === 'rate') rHtml += `<td class="p-2.5 text-right font-medium">${item.rate.toFixed(2)}</td>`;
+          else if (col.id === 'amount') rHtml += `<td class="p-2.5 text-right font-bold text-slate-800">${rAmt.toFixed(2)}</td>`;
+          else if (col.type === 'custom') rHtml += `<td class="p-2.5 text-center text-slate-600">${(item.customValues && item.customValues[col.id]) || '-'}</td>`;
         });
-
-        tr.innerHTML = rowHtml;
-        tableBody.appendChild(tr);
+        tr.innerHTML = rHtml;
+        tbBody.appendChild(tr);
       });
 
-      // Calculations
-      const discountVal = visDiscount ? (parseFloat(document.getElementById('valDiscount').value) || 0) : 0;
-      const taxableAmount = Math.max(0, subtotal - discountVal);
-      const taxRate = visTax ? (parseFloat(document.getElementById('valTax').value) || 0) : 0;
-      const taxAmount = taxableAmount * (taxRate / 100);
-      const grandTotal = taxableAmount + taxAmount;
+      // Calcs & Summary
+      const dAmt = v.disc ? (parseFloat(document.getElementById('valDiscount').value) || 0) : 0;
+      const tAmt = Math.max(0, subtotal - dAmt);
+      const tRate = v.tax ? (parseFloat(document.getElementById('valTax').value) || 0) : 0;
+      const taxVal = tAmt * (tRate / 100);
+      const gTotal = tAmt + taxVal;
 
-      // Summary Box Visibility
-      const hasAnySummary = visWords || visSubtotal || visDiscount || visTax || visGrandTotal;
-      document.getElementById('previewSummaryBox').style.display = hasAnySummary ? 'flex' : 'none';
+      const hasSumm = v.words || v.sub || v.disc || v.tax || v.grand;
+      document.getElementById('previewSummaryBox').style.display = hasSumm ? 'flex' : 'none';
       
-      document.getElementById('boxAmountWords').style.display = visWords ? 'block' : 'none';
-      document.getElementById('boxTotalsArea').style.display = (visSubtotal || visDiscount || visTax || visGrandTotal) ? 'block' : 'none';
+      document.getElementById('boxAmountWords').style.display = v.words ? 'block' : 'none';
+      document.getElementById('boxTotalsArea').style.display = (v.sub || v.disc || v.tax || v.grand) ? 'block' : 'none';
 
-      document.getElementById('rowSubtotal').style.display = visSubtotal ? 'flex' : 'none';
-      document.getElementById('rowDiscount').style.display = visDiscount ? 'flex' : 'none';
-      document.getElementById('rowTax').style.display = visTax ? 'flex' : 'none';
-      document.getElementById('rowGrandTotal').style.display = visGrandTotal ? 'flex' : 'none';
+      document.getElementById('rowSubtotal').style.display = v.sub ? 'flex' : 'none';
+      document.getElementById('rowDiscount').style.display = v.disc ? 'flex' : 'none';
+      document.getElementById('rowTax').style.display = v.tax ? 'flex' : 'none';
+      document.getElementById('rowGrandTotal').style.display = v.grand ? 'flex' : 'none';
 
       document.getElementById('docSubtotal').innerText = subtotal.toFixed(2);
-      document.getElementById('docDiscount').innerText = discountVal.toFixed(2);
-      document.getElementById('docTaxRate').innerText = taxRate;
-      document.getElementById('docTaxAmount').innerText = taxAmount.toFixed(2);
-      document.getElementById('docGrandTotal').innerText = grandTotal.toFixed(2);
+      document.getElementById('docDiscount').innerText = dAmt.toFixed(2);
+      document.getElementById('docTaxRate').innerText = tRate;
+      document.getElementById('docTaxAmount').innerText = taxVal.toFixed(2);
+      document.getElementById('docGrandTotal').innerText = gTotal.toFixed(2);
+      document.getElementById('docWords').innerText = numberToWordsIndian(Math.round(gTotal)) + ' Rupees Only';
 
-      // Amount in Words (Indian Lakhs/Crores System)
-      document.getElementById('docWords').innerText = numberToWordsIndian(Math.round(grandTotal)) + ' Rupees Only';
-
-      // Footer Extras
-      document.getElementById('previewFooterExtras').style.display = (visBank || visTerms) ? 'grid' : 'none';
-      document.getElementById('boxBank').style.display = visBank ? 'block' : 'none';
-      document.getElementById('boxTerms').style.display = visTerms ? 'block' : 'none';
-
+      // Footer
+      document.getElementById('previewFooterExtras').style.display = (v.bank || v.terms) ? 'grid' : 'none';
+      document.getElementById('boxBank').style.display = v.bank ? 'block' : 'none';
+      document.getElementById('boxTerms').style.display = v.terms ? 'block' : 'none';
       document.getElementById('docBank').innerText = document.getElementById('valBank').value;
       document.getElementById('docTerms').innerText = document.getElementById('valTerms').value;
 
-      // Signatures
-      document.getElementById('boxSignatures').style.display = visSignatures ? 'flex' : 'none';
+      document.getElementById('boxSignatures').style.display = v.sign ? 'flex' : 'none';
       document.getElementById('docSignatoryLabel').innerText = 'For ' + (document.getElementById('compName').value || 'Company');
+      
+      // Update form inputs to keep item editor line amounts in sync
+      const amounts = document.querySelectorAll('#itemsFormContainer input[readonly]');
+      items.forEach((it, i) => { if(amounts[i]) amounts[i].value = (it.qty * it.rate).toFixed(2); });
     }
 
-    // Indian Number to Words (Lakhs & Crores)
     function numberToWordsIndian(num) {
       if (num === 0) return 'Zero';
-      
       const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ', 'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
       const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
-
       function inWords(n) {
         if (n < 20) return a[n];
         if (n < 100) return b[Math.floor(n / 10)] + (n % 10 !== 0 ? ' ' + a[n % 10] : '');
@@ -1055,86 +989,67 @@ IFSC: HDFC0001234 | Branch: Bandra</textarea>
         if (n < 10000000) return inWords(Math.floor(n / 100000)) + 'Lakh ' + (n % 100000 !== 0 ? inWords(n % 100000) : '');
         return inWords(Math.floor(n / 10000000)) + 'Crore ' + (n % 10000000 !== 0 ? inWords(n % 10000000) : '');
       }
-
       return inWords(num).trim();
     }
 
     function saveQuotationToStorage() {
       const qNo = document.getElementById('quoteNo').value || 'Draft_' + Date.now();
       const data = {
-        qNo,
-        date: document.getElementById('quoteDate').value,
+        qNo, date: document.getElementById('quoteDate').value,
         customer: document.getElementById('customerDetails').value,
         compName: document.getElementById('compName').value,
-        items,
-        columns,
-        timestamp: new Date().toISOString()
+        items, columns, timestamp: new Date().toISOString()
       };
-
-      const saved = JSON.parse(localStorage.getItem('saved_quotes') || '{}');
+      const saved = JSON.parse(localStorage.getItem('invoice_pro_saves') || '{}');
       saved[qNo] = data;
-      localStorage.setItem('saved_quotes', JSON.stringify(saved));
-      showToast(`Quotation "${qNo}" saved successfully!`);
+      localStorage.setItem('invoice_pro_saves', JSON.stringify(saved));
+      showToast(`Document "${qNo}" saved`);
     }
 
-    function openLoadModal() {
-      const saved = JSON.parse(localStorage.getItem('saved_quotes') || '{}');
-      const container = document.getElementById('savedQuotesList');
-      container.innerHTML = '';
-
+    function renderSavedList() {
+      const saved = JSON.parse(localStorage.getItem('invoice_pro_saves') || '{}');
+      const c = document.getElementById('savedQuotesList');
+      c.innerHTML = '';
       const keys = Object.keys(saved);
-      if (keys.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">No saved quotes found in browser storage.</p>';
-      } else {
-        keys.forEach(k => {
-          const q = saved[k];
-          const div = document.createElement('div');
-          div.className = 'flex items-center justify-between p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs';
-          div.innerHTML = `
-            <div>
-              <strong class="text-slate-800">${q.qNo}</strong>
-              <div class="text-[10px] text-slate-500">${q.customer ? q.customer.split('\n')[0] : 'No name'} • ${new Date(q.timestamp).toLocaleDateString()}</div>
-            </div>
-            <div class="flex gap-2">
-              <button onclick="loadQuotation('${q.qNo}')" class="px-2.5 py-1 bg-purple-700 hover:bg-purple-800 text-white rounded font-semibold">Load</button>
-              <button onclick="deleteSavedQuotation('${q.qNo}')" class="text-red-500 hover:text-red-700"><i class="fa-solid fa-trash-can"></i></button>
-            </div>
-          `;
-          container.appendChild(div);
-        });
-      }
-
-      document.getElementById('savedModal').classList.remove('hidden');
-    }
-
-    function closeLoadModal() {
-      document.getElementById('savedModal').classList.add('hidden');
+      if (!keys.length) return c.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No saved documents.</p>';
+      keys.forEach(k => {
+        const q = saved[k];
+        const div = document.createElement('div');
+        div.className = 'flex items-center justify-between p-3 bg-slate-50 border border-slate-200 rounded-lg text-xs hover:bg-slate-100 transition';
+        div.innerHTML = `
+          <div class="overflow-hidden">
+            <strong class="text-slate-800 block truncate">${q.qNo}</strong>
+            <div class="text-[10px] text-slate-500 truncate">${q.customer ? q.customer.split('\n')[0] : 'Unknown'} • ${new Date(q.timestamp).toLocaleDateString()}</div>
+          </div>
+          <div class="flex gap-2 shrink-0 ml-2">
+            <button onclick="loadQuotation('${q.qNo}')" class="px-3 py-1 bg-slate-800 hover:bg-slate-900 text-white rounded font-medium">Load</button>
+            <button onclick="deleteSavedQuotation('${q.qNo}')" class="px-2 py-1 bg-red-100 hover:bg-red-200 text-red-600 rounded"><i class="fa-solid fa-trash-can"></i></button>
+          </div>
+        `;
+        c.appendChild(div);
+      });
     }
 
     function loadQuotation(qNo) {
-      const saved = JSON.parse(localStorage.getItem('saved_quotes') || '{}');
+      const saved = JSON.parse(localStorage.getItem('invoice_pro_saves') || '{}');
       const q = saved[qNo];
       if (q) {
         document.getElementById('quoteNo').value = q.qNo;
         document.getElementById('quoteDate').value = q.date;
         document.getElementById('customerDetails').value = q.customer;
+        document.getElementById('compName').value = q.compName || 'Company Name';
         if (q.items) items = q.items;
         if (q.columns) columns = q.columns;
-
-        renderColumnList();
-        renderItemsForm();
-        renderPreview();
-        closeLoadModal();
-        showToast(`Loaded quotation "${qNo}"`);
+        renderColumnList(); renderItemsForm(); renderPreview();
+        closeLoadModal(); showToast(`Loaded "${qNo}"`);
       }
     }
 
     function deleteSavedQuotation(qNo) {
-      const saved = JSON.parse(localStorage.getItem('saved_quotes') || '{}');
+      const saved = JSON.parse(localStorage.getItem('invoice_pro_saves') || '{}');
       delete saved[qNo];
-      localStorage.setItem('saved_quotes', JSON.stringify(saved));
-      openLoadModal();
-      showToast('Deleted draft');
+      localStorage.setItem('invoice_pro_saves', JSON.stringify(saved));
+      renderSavedList(); showToast('Deleted draft');
     }
   </script>
 </body>
